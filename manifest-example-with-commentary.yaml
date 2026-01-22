@@ -1,0 +1,213 @@
+_metadata: # describes the manifest - Not Required
+ major_version: 2 # your manifest's major version of the schema to target - Not Required
+ minor_version: 1 # your manifest's minor version of the schema to target - Not Required
+display_information: # describes parts of your app's appearance within Slack  - Required - https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements#listing
+ name: The Very Fantastic Name of Your App # max length 35 characters  - Required
+ long_description: A very long description. The minimum length is 174 characters and the maximum length is 4,000 characters. The App Manifest in the API App Settings config throws an error if it is less than 174 characters #  - Not Required
+ description: A shorter description. # max length is 140 characters - Not Required
+ background_color: "#0000AA" # hex color value for the background display color in Slack. Once this is set it cannot be removed, only updated - Not Required
+settings: # settings section for your app's configuration pages - Not Required
+ allowed_ip_address_ranges: # an array of integers- Not Required - conforms to standards here: https://docs.slack.dev/authentication/best-practices-for-security/#ip_allowlisting
+   - 123.123.123.123
+   - 124.124.124.124
+ org_deploy_enabled: false # boolean - are you going to deploy this to your org? Note: if you set this to true, you will not be able to set it to false after because org readiness cannot be disabled once enabled - Not Required (but required if using functions, workflows, and types) - https://docs.slack.dev/enterprise/organization-ready-apps/
+ socket_mode_enabled: false # boolean - have you enabled socket mode? - Not Required - https://docs.slack.dev/apis/events-api/using-socket-mode/
+ token_rotation_enabled: false # turn this on to add an extra layer of protection to your access tokens. However, be aware that you cannot turn this off once you've enabled it - Not Required - https://docs.slack.dev/authentication/using-token-rotation/
+ event_subscriptions: # describes your app's Events API configuration - Not Required - https://docs.slack.dev/apis/events-api/
+   request_url: https://example.com/slack/the_Events_API_request_URL # you'll need to manually verify the Request URL in the App Manifest section of the your app's settings- Not Required - https://docs.slack.dev/apis/events-api/#request-urls
+   bot_events: # an array of strings matching the event types you want your app to subscribe to.  You can only use 100 event types here - Not Required - the event types are here: https://docs.slack.dev/reference/events/
+     - app_home_opened
+     - message_metadata_deleted
+     - link_shared
+     - assistant_thread_started
+     - message.imE
+     - function_executed
+   user_events: # an array of event types (same as above) you want the app to subscribe to on behalf of authorized users. You can only use 100 event types here as well - Not Required
+     - reaction_added
+   metadata_subscriptions: # an array of objects that contain two required properties - Not Required - if used, must be a valid app ID for an existing app https://docs.slack.dev/messaging/message-metadata/#events
+     - app_id: A81FQ3116
+       event_type: star_added
+     - app_id: APXEJ79UY
+       event_type: star_removed
+     - app_id: '*' # don't use the wildcard unless absolutely necessary!
+       event_type: task_added
+ incoming_webhooks:
+   incoming_webhooks_enabled: false # boolean - have you enabled incoming webhooks? - Not Required - https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/#enable_webhooks
+ interactivity: # subgroup of settings to configure any interactions with shortcuts, modals, or interactive components - Not Required
+   is_enabled: true # boolean - are you using interactivity?  - Not Required (but required if you're using the interactivity settings)
+   request_url: https://example.com/slack/message_action # a string containing the full https URL that acts as the interactive request URL - Not Required - https://docs.slack.dev/interactivity/handling-user-interaction/#setup
+   message_menu_options_url: https://example.com/slack/message_menu_options # a setting used by some Block Kit interactive components - Not Required - https://docs.slack.dev/reference/block-kit/block-elements/select-menu-element/
+ is_hosted: false # boolean - is your app hosted by Slack? - Not Required
+ function_runtime: remote # a string that is either 'remote' or 'slack' - any functions declared here will need this configuration (see below) - Not Required (But required if you are using functions)
+features: # this is a group of settings corresponding to the Features section of an app's configuration pages - Not Required
+ app_home: # this is where you configure the app's App Home - a private, one-to-one space in Slack shared by a user and an app - Not Required - https://docs.slack.dev/surfaces/app-home/
+   home_tab_enabled: false # boolean - the home tab is a combination of a fixed location for a persistent interface with dynamic contents - i.e. this is where the user first interacts with the app and also can be configured dynamically with Block Kit layouts  - Not Required - https://docs.slack.dev/surfaces/app-home/#home-tab
+   messages_tab_enabled: false # boolean - this is where the user and app can message- Not Required - https://docs.slack.dev/surfaces/app-home/#messages-tab
+   messages_tab_read_only_enabled: false # boolean - set this to true if you don't need user input
+ assistant_view:
+   assistant_description: this is a string description of the app assistant. What does your assistant do? # the character limit for this is 300
+   suggested_prompts:
+     - title: User help # use this to say what the prompt is for
+       message: How do I use this awesome app? # the exact prompt the UI will send on behalf of the user. Make sure it is helpful for the user to easily perform common tasks with your app
+ bot_user:
+   display_name: Your Amazingly Helpful Bot # what is your bot's name?
+   always_online: false # will your bot appear to be active or away?
+ shortcuts: # this is an array. There can be up to 5 of each type and all fields are required for every shortcut. see https://docs.slack.dev/interactivity/implementing-shortcuts
+   - name: Use your app # Name your shortcut as a call to action, starting with a verb and using sentence case.
+     callback_id: a-really-cool-callback_id # the callback id used in the Request URL
+     description: Awesome and Helpful App # the character limit for this is 150. That's a lot of room to describe what your shortcut does!
+     type: message # the two enum options for this are "message" or "global" see https://docs.slack.dev/interactivity/implementing-shortcuts#shortcut-types
+ slash_commands: # some slash commands come with slack out of the box! https://slack.com/help/articles/360057554553-Use-shortcuts-to-take-actions-in-Slack#built-in-shortcuts - Not Required
+   - command: /z # a string that includes the leading / character with a max length of 32 characters - Required for each slash command included - when making your own slash commands, best practices here: https://docs.slack.dev/interactivity/implementing-slash-commands/#naming_your_command
+     description: You see a mailbox in the field. # a string to describe the slash command that will be displayed to users. Maximum length is 2000 characters - Required for each slash command included
+     should_escape: false # boolean - defaults to false - we recommend enabling this feature if you expect to receive user or channel mentions in the command text - Not Required
+     usage_hint: /zork open mailbox # a string hint to let your users see how to use this command - max length is 1000 characters - when used it gives a preview of the autocomplete entry, so keeping this hint brief will help it from getting truncated - Not Required
+     url: https://example.com/slack/slash/please # a string of the full HTTPS url for your slash command's request URL - Not Required - note that this should be HTTPS - https://docs.slack.dev/interactivity/implementing-slash-commands#creating_commands
+ unfurl_domains:
+   - example.com # an array of strings - Not Required - example.com is a bad example so use the heuristics here to configure your domains: https://docs.slack.dev/messaging/unfurling-links-in-messages/#configuring_domains
+oauth_config: # this is where you config the OAuth domains, scopes, and permissions for your app - Not Required - https://docs.slack.dev/authentication/installing-with-oauth
+ scopes: # use this subgroup of settings for the permissions for your app, some of these will be needed for other features and settings - the UI can help you figure out which ones you'll need - Not Required -  https://docs.slack.dev/reference/scopes/
+   bot: # bot scopes and user scopes sometimes use the same scopes - say that five times fast - Not Required - the reference above will say which token type each scope uses
+     - commands
+     - chat:write
+     - chat:write.public
+     - metadata.message:read
+     - links:read
+     - assistant:write
+     - im:history
+     - reactions:write
+   user: # user scopes and bot scopes sometimes but don't always have the same scopes - the word 'scopes' should look weird to you now - Not Required
+     - channels:history
+     - reactions:read
+     - reactions:write
+ redirect_urls: # these URIs (using HTTPS) are where Slack will send the user back to (as well as the temp authorization code) once they have okayed your app - you can only have 1000 of these, so choose wisely - Not Required -  https://docs.slack.dev/authentication/installing-with-oauth/#asking
+   - https://example.com/slack/auth
+ token_management_enabled: true # part of the OAuth configuration - Not Required
+functions: # This is a map with keys as the callback_id of each step - you should use these to create custom workflow steps that you can either define in the manifest or build them directly in Workflow Builder - Not Required - https://docs.slack.dev/workflows/workflow-steps/
+ a_callback_id: # the id can be any string used to identify the individual steps to refer to them like functions
+   title: A Callback ID # what is your function's title? - Required
+   description: This is an example callback id! Huzzah! # the docs say succinct but there isn't a character limit, so you do you - Required
+   input_parameters: # Required
+     properties:
+       user_id:
+         type: string
+         title: User
+         description: Message recipient
+         is_required: true
+         hint: Select a user in the workspace
+         name: user_id
+     required:
+       - user_id
+   output_parameters:
+     properties:
+       user_id:
+         type: string
+         title: User
+         description: User that completed the function
+         is_required: true
+         name: user_id
+     required:
+       - user_id
+workflows: # if your app has a workflow, you can define it here - Not Required - https://docs.slack.dev/workflows/workflow-steps/
+ cool_name_for_a_workflow:
+   title: Name your workflow # workflows have to have titles - Required if you're using workflows
+   description: Describe your workflow here # you may have noticed that Slack is big on descriptions so this is also Required
+   input_parameters: # input_parameters and output_parameters can be defined here to be used in the steps later - Not Required
+     properties:
+       channel_id_for_workflow:
+         type: slack#/types/channel_id
+       first_property:
+         type: string
+       second_property:
+         type: string
+       third_property:
+         type: string
+     required:
+       - channel_id_for_workflow
+       - first_property
+       - second_property
+       - third_property
+   steps: # this is an array of step objects - all workflows have steps, so this is required - https://docs.slack.dev/workflows/workflow-steps/#defining
+     - id: "0" # this is a string - Required
+       function_id: slack#/functions/send_message # this not is the function ID we defined earlier but you'll be using it later as well - Required
+       inputs: # these are the required inputs you defined earlier in the workflow x- Required if you want the workflow to do the steps you've defined, which is an assumption on my part
+         channel_id: "{{inputs.channel_id_for_workflow}}" # where in Slack do you want your workflow to work?
+         message: "This is the message you'll send to your users :yay: You can put your {{inputs.first_property}} {{inputs.second_property}}, {{inputs.third_property}} here!"
+         interactive_blocks:
+           - type: actions
+             elements:
+               - type: button
+                 text:
+                   type: plain_text
+                   text: Share
+                 action_id: share
+     - id: "1"
+       function_id: slack#/functions/open_form
+       inputs:
+         title: Title for your 2nd step # max characters for input titles is 24
+         interactivity: "{{steps.0.interactivity}}"
+         submit_label: Share
+         fields: # define the elements you want your workflow to use for this step
+           elements:
+             - name: announcement_channel
+               title: Select an announcements channel
+               type: slack#/types/channel_id
+           required:
+             - announcement_channel
+     - id: "2"
+       function_id: slack#/functions/send_message
+       inputs:
+         channel_id: "{{steps.1.fields.announcement_channel}}"
+         message: |-
+           The properties you defined in your inputs section can also be used in the steps {{inputs.second_property}}  :rocket:
+          ```{{inputs.channel_id_for_workflow}}```
+     - id: "3"
+       function_id: slack#/functions/add_reaction
+       inputs:
+         message_context: "{{steps.2.message_context}}"
+         emoji: tada # workflows can do a lot more than this! check out the Block-Kit builder to explore some of what is available for you to create programmatically - https://app.slack.com/block-kit-builder/
+   suggested_triggers:
+     send_a_message:
+       name: Send a message
+       description: Sends a message for you
+       type: string
+       inputs:
+         channel_id:
+           value: channel_id_for_workflow
+         other_customizable_param:
+           value: this is cool right?
+# datastores: this part of the manifest is only available for Workflow apps. This type of app is a subset type of Slack apps and can either be configured programmatically or via the Workflow BUilder - Not Required - To learn more, head over here: https://docs.slack.dev/workflows/
+outgoing_domains: # if your app communicates to any external domains, this is where you'll list them - if you make API calls to slack.com they don't need to be explicitly listed - Not Required - https://docs.slack.dev/tools/deno-slack-sdk/guides/using-the-app-manifest/#outgoing-domains
+ - anoutgoing.domain
+ - anotheroutgoing.domain
+types: # this is a list of all custom types your app uses - once registered here,  you can use custom types as input or output parameters in any of your app's functions, workflows, or datastores - the max number per app is 50 - Not Required - https://docs.slack.dev/tools/deno-slack-sdk/guides/creating-a-custom-type
+ your_shiny_custom_type:
+   title: "your_shiny_custom_type"
+   type: object
+   description: Describe what very cool stuff this type does in your app
+   is_required: false
+   is_hidden: false
+   hint: give a hint for the future folks who use this
+
+
+
+
+
+
+# General notes:
+ # bot_events and user_events must have the correct scopes in oauth_config to be permitted
+ # all not-required booleans have been set to false
+ # copying and pasting this yaml file into the app manifest will have two effects:
+   # it will replace any app manifest already in the configuration for your app - remember to save your work elsewhere if necessary!
+   # it will remove all of these comments on save and format it
+ # The app manifest in the App Settings UI is the source of truth for your app, so any changes there will affect your app and override any changes you might make through the CLI - more information here: https://docs.slack.dev/tools/slack-cli/guides/using-slack-cli-with-bolt-frameworks/#app-manifest
+# Tips:
+ # When composing in the App Settings Page, it can autofill some required fields for you. Just be sure to compose in an IDE that saves often as the Manifest editor in the App Settings page will not save with errors
+ # A full list of the App Manifest requirements and more can be found at: https://docs.slack.dev/reference/app-manifest
+# Ghost Notes:
+ # Features - each features section is a good opportunity to make 1+ comics because they are visual
+
+
+# OBJECT STRUCTURE GOOT LORP
+ # basically there is something missing from the equation but it's no gonna tell you
+
